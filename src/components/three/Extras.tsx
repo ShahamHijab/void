@@ -27,7 +27,7 @@ export function Floor({ low, size = [60, 60] as [number, number], resolution = 1
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
       <planeGeometry args={size} />
       {low ? (
-        <meshStandardMaterial color={color} metalness={0.85} roughness={0.28} />
+        <meshStandardMaterial color={color} metalness={0.5} roughness={0.4} envMapIntensity={0.1} />
       ) : (
         <MeshReflectorMaterial
           blur={[420, 120]}
@@ -40,7 +40,8 @@ export function Floor({ low, size = [60, 60] as [number, number], resolution = 1
           minDepthThreshold={0.4}
           maxDepthThreshold={1.4}
           color={color}
-          metalness={0.55}
+          metalness={0.3}
+          envMapIntensity={0.12}
           mirror={0}
         />
       )}

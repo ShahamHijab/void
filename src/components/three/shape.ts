@@ -5,7 +5,7 @@
 export type P2 = [number, number]; // [radius, y]
 
 export const HIP_Y = 1.55;
-export const TORSO_Z = 0.68; // torso is an ellipse: x = r, z = r * TORSO_Z
+export const TORSO_Z = 0.86; // torso is an ellipse: x = r, z = r * TORSO_Z (deep enough to match the round head and skirt in side view)
 
 /** Uniform Catmull-Rom through 2D points, `per` samples per segment. */
 export function spline(pts: P2[], per = 8): P2[] {
@@ -31,8 +31,8 @@ export function spline(pts: P2[], per = 8): P2[] {
 /** Torso silhouette, bottom → top (required order for outward lathe normals). */
 export const TORSO_KEYS: P2[] = [
   [0, 1.44], [0.14, 1.46], [0.23, 1.54], [0.275, 1.68], [0.27, 1.82], [0.215, 2.0],
-  [0.188, 2.14], [0.212, 2.3], [0.246, 2.44], [0.238, 2.56], [0.19, 2.68], [0.105, 2.78],
-  [0.07, 2.86], [0, 2.9],
+  [0.188, 2.14], [0.212, 2.3], [0.246, 2.44], [0.272, 2.54], [0.292, 2.62], [0.272, 2.7],
+  [0.2, 2.77], [0.115, 2.82], [0.072, 2.87], [0, 2.9],
 ];
 export const TORSO_PROFILE = spline(TORSO_KEYS, 7);
 
@@ -49,12 +49,6 @@ export function torsoR(y: number): number {
   }
   return p[p.length - 1][0];
 }
-
-/** Sculptural mantle that drapes over the shoulders. */
-export const MANTLE_KEYS: P2[] = [
-  [0.12, 2.95], [0.15, 2.85], [0.23, 2.76], [0.34, 2.69], [0.43, 2.62], [0.47, 2.55], [0.46, 2.5],
-];
-export const MANTLE_PROFILE = spline(MANTLE_KEYS, 8);
 
 export const GOWN_TOP = 2.56;
 const SKIRT_START = 1.62;

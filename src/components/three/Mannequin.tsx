@@ -26,7 +26,7 @@ export interface MannequinProps {
 const SHOULDER = { x: 0.33, y: 2.62 };
 
 export function Mannequin({ preset, melt = 0.4, motion = true, low = false, walk, phase, interactive = false }: MannequinProps) {
-  const geo = useMemo(() => getMannequinGeometry(low), [low]);
+  const geo = useMemo(() => getMannequinGeometry(low), [low, TORSO_Z]);
   const body = useMemo(() => createLiquid("body", PRESETS[preset]), []); // eslint-disable-line react-hooks/exhaustive-deps
   const garment = useMemo(() => createLiquid("garment", PRESETS[preset]), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { body.material.dispose(); garment.material.dispose(); }, [body, garment]);
@@ -115,11 +115,14 @@ export function Mannequin({ preset, melt = 0.4, motion = true, low = false, walk
         <group position={[0, -HIP_Y, 0]}>
           <mesh geometry={geo.torso} material={bm} scale={[1, 1, TORSO_Z]} />
           <mesh geometry={geo.gown} material={gm} />
-          <mesh geometry={geo.mantle} material={gm} scale={[1.04, 1, 0.82]} rotation={[0, 0, 0.05]} position={[0.02, 0, 0]} />
 
           {/* neck + head */}
           <group ref={head} position={[0, 2.8, 0]}>
             <mesh geometry={geo.neck} material={bm} position={[0, -0.08, 0]} />
+            {/* stacked couture neck rings */}
+            <mesh geometry={geo.ring} material={gm} position={[0, 0.0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.088} />
+            <mesh geometry={geo.ring} material={gm} position={[0, 0.07, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.082} />
+            <mesh geometry={geo.ring} material={gm} position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.076} />
             <mesh geometry={geo.head} material={bm} position={[0, 0.34, 0.01]} scale={[0.17, 0.245, 0.2]} />
           </group>
 

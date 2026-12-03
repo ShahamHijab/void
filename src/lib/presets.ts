@@ -77,7 +77,7 @@ export interface Look {
 export const LOOKS: Look[] = [
   {
     id: "look-1", n: "001", title: "SECOND SKIN", preset: "mercury", type: "LIQUID COUTURE",
-    body: "A bias-cut gown cast in liquid chrome. The train drags a mirror across the floor and the mantle hovers over the shoulders like standing water.",
+    body: "A bias-cut gown cast in liquid chrome. The train drags a mirror across the floor and stacked neck rings hold the light like standing water.",
   },
   {
     id: "look-2", n: "002", title: "THE SOFT ARMOUR", preset: "satin", type: "SCULPTURAL SILK",

@@ -55,7 +55,7 @@ export function Closing() {
         </div>
         <div className="footer-legal">
           <span>© VOID 2026 — A CONCEPT FASHION HOUSE</span>
-          <span>ALL FORMS ARE PROCEDURAL. NO MODELS WERE HARMED.</span>
+          <span>ALL FORMS ARE PROCEDURAL. NO MODELS WERE HARMED. · BUILD 3.4</span>
         </div>
       </footer>
     </section>

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {
-  GOWN_TOP, LIMBS, MANTLE_PROFILE, TORSO_PROFILE, gownPoint, limbProfile, type P2,
+  GOWN_TOP, LIMBS, TORSO_PROFILE, TORSO_Z, gownPoint, limbProfile, type P2,
 } from "./shape";
 
 function lathe(points: P2[], seg: number) {
@@ -52,7 +52,7 @@ function buildGown(cols: number, rows: number) {
 export interface MannequinGeometry {
   torso: THREE.BufferGeometry;
   gown: THREE.BufferGeometry;
-  mantle: THREE.BufferGeometry;
+  ring: THREE.BufferGeometry;
   neck: THREE.BufferGeometry;
   head: THREE.BufferGeometry;
   joint: THREE.BufferGeometry;
@@ -65,16 +65,20 @@ export interface MannequinGeometry {
 }
 
 let cached: MannequinGeometry | null = null;
+let cachedKey = "";
 
 export function getMannequinGeometry(low = false): MannequinGeometry {
-  if (cached) return cached;
+  // keyed on the shape constants so editing shape.ts never serves a stale mesh (dev hot-reload)
+  const key = `${low}|${TORSO_Z}|${TORSO_PROFILE.length}`;
+  if (cached && cachedKey === key) return cached;
+  cachedKey = key;
   const seg = low ? 40 : 72;
   const lm = (l: { len: number; top: number; bot: number }, bulge?: number, at?: number) =>
     lathe(limbProfile(l.len, l.top, l.bot, bulge, at), low ? 18 : 28);
   cached = {
     torso: lathe(TORSO_PROFILE, seg),
     gown: buildGown(low ? 96 : 144, low ? 80 : 120),
-    mantle: lathe(MANTLE_PROFILE, seg),
+    ring: new THREE.TorusGeometry(1, 0.2, 14, 56),
     neck: lathe(limbProfile(0.3, 0.058, 0.07, 0.004, 0.5).map(([r, y]) => [r, y + 0.3] as P2), 24),
     head: new THREE.SphereGeometry(1, low ? 32 : 56, low ? 24 : 40),
     joint: new THREE.SphereGeometry(1, 24, 18),

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { PRESETS, type PresetId } from "@/lib/presets";
-import { MANTLE_PROFILE, TORSO_PROFILE, gownPoint } from "../three/shape";
+import { TORSO_PROFILE, gownPoint } from "../three/shape";
 
 const X = (x: number) => 200 + x * 245;
 const Y = (y: number) => 860 - y * 245;
@@ -32,14 +32,7 @@ function silhouette() {
   }
   const gown = `M${L.join(" L")} L${H.join(" L")} L${R.reverse().join(" L")} Z`;
 
-  // outer edge follows the real mantle profile; inner edge hugs the neck/shoulders a little lower
-  const mantleSide = (sx: number) => {
-    const outer = MANTLE_PROFILE.map(([r, y]) => `${X(sx * r * 1.04).toFixed(1)},${Y(y).toFixed(1)}`);
-    const inner = [...MANTLE_PROFILE].reverse().map(([r, y]) => `${X(sx * r * 0.42).toFixed(1)},${Y(y - 0.1).toFixed(1)}`);
-    return `M${outer.join(" L")} L${inner.join(" L")} Z`;
-  };
-
-  return { torso, gown, mantleL: mantleSide(-1), mantleR: mantleSide(1) };
+  return { torso, gown };
 }
 
 const SHAPES = silhouette();
@@ -95,8 +88,9 @@ export function StaticFigure({ preset, title, className }: { preset: PresetId; t
       <path d={SHAPES.torso} fill={fill} />
       <path d={SHAPES.gown} fill={fill} />
       <path d={SHAPES.gown} fill={`url(#s${uid})`} />
-      <path d={SHAPES.mantleL} fill={fill} stroke="rgba(255,255,255,.35)" strokeWidth="1" />
-      <path d={SHAPES.mantleR} fill={fill} stroke="rgba(255,255,255,.35)" strokeWidth="1" />
+      {[2.84, 2.92, 3.0].map((y, i) => (
+        <ellipse key={y} cx="200" cy={Y(y)} rx={22 - i * 2} ry="5" fill="none" stroke={fill} strokeWidth="5" />
+      ))}
       <ellipse cx="200" cy={Y(2.3)} rx="188" ry="46" fill="none" stroke={p.stops[0]} strokeOpacity=".35" strokeWidth="1.5" transform={`rotate(-14 200 ${Y(2.3)})`} />
     </svg>
   );

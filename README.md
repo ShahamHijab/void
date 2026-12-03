@@ -12,7 +12,7 @@ npm run build
 | You asked for | What's there now |
 |---|---|
 | **Custom 3D mannequin** | A fully procedural, articulated couture mannequin (`components/three/Mannequin.tsx`). Torso, limbs, head and stiletto-pitched feet are lathe surfaces generated from silhouette curves in `shape.ts`. It has a real rig: contrapposto idle, breathing, head that follows the cursor, and a runway walk cycle driven by distance travelled (so scrubbing backwards walks backwards). |
-| **Liquid chrome + sculptural fabric** | One custom vertex shader (`shaders.ts`) injected into `MeshPhysicalMaterial`: world-space simplex-noise flow, radial fold waves on the gown, and a cursor-driven ripple, with normals recomputed analytically so the chrome keeps crisp reflections while it moves. Lighting is a procedural studio (Lightformers) so chrome always has something to mirror — no HDR downloads. The gown is a parametric asymmetric mermaid silhouette with a sweeping train and a sculptural shoulder mantle. |
+| **Liquid chrome + sculptural fabric** | One custom vertex shader (`shaders.ts`) injected into `MeshPhysicalMaterial`: world-space simplex-noise flow, radial fold waves on the gown, and a cursor-driven ripple, with normals recomputed analytically so the chrome keeps crisp reflections while it moves. Lighting is a procedural studio (Lightformers) so chrome always has something to mirror — no HDR downloads. The gown is a parametric asymmetric mermaid silhouette with a sweeping train and stacked chrome neck rings. |
 | **Interactive material transformations** | Material Lab: MERCURY (liquid chrome, thin-film iridescence), SATIN (sheen), GLASS (transmission), OBSIDIAN, AURUM (molten gold). Every PBR channel *animates* between presets rather than swapping. Plus a Fluidity slider, drag/slider/arrow-key rotation, Full/Bodice/Hem camera moves, and cursor-disturbed surfaces. The hero re-casts itself in all five materials on a loop (with a pause button). |
 | **Cinematic runway** | A pinned, scroll-scrubbed film (`RunwayScene.tsx`): three models in three lanes, hard-cut shots (wide dolly → side tracking → orbiting macro → finale pull-back), spotlights with light cones, mirror floor, backstage portal, flashing audience cameras, letterbox bars, REC/timecode HUD and a flash on every cut. |
 | **Responsive + accessible alternatives** | See below. |
@@ -26,7 +26,7 @@ npm run build
 
 ## Tuning cheat-sheet
 - Look of each material: `src/lib/presets.ts`
-- Gown / mannequin / mantle proportions: `src/components/three/shape.ts`
+- Gown / mannequin proportions (shoulders live in TORSO_KEYS): `src/components/three/shape.ts`
 - Liquid motion strength: `flow` / `fold` per preset, or `VERT_DECL` in `shaders.ts`
 - Runway timing, lanes and camera: top of `RunwayScene.tsx` and `timeline.ts`
 - Runway scroll length: `.runway--pinned { height: 560vh }` in `globals.css`
