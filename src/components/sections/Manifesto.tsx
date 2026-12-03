@@ -1,30 +1,50 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useMemo, useRef } from "react";
+
+const TEXT =
+  "Fashion has always dressed the body. We are interested in what happens when the garment stops pretending to be *fabric* and starts behaving like *matter* — liquid, weightless, reflective and permanently *unfinished.*";
 
 export function Manifesto() {
-  const ref = useRef<HTMLElement>(null);
+  const words = useMemo(
+    () => TEXT.split(" ").map((w) => ({ t: w.replace(/\*/g, ""), em: w.includes("*") })),
+    [],
+  );
+  const wrap = useRef<HTMLParagraphElement>(null);
+
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.from(".manifesto-word", { y: 65, opacity: 0, stagger: 0.12, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: ref.current, start: "top 65%" } });
-      gsap.to(".manifesto-sphere", { rotate: 180, scale: 1.25, scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 1.3 } });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = wrap.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.3)));
+      const lit = Math.floor(p * words.length * 1.1);
+      el.querySelectorAll<HTMLElement>(".mf-word").forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, [words.length]);
 
   return (
-    <section className="manifesto section-light" id="manifesto" ref={ref}>
-      <div className="section-meta dark-meta"><span>05 — THE MANIFESTO</span><span>IDENTITY IS NOT FIXED</span></div>
-      <div className="manifesto-sphere"><div /><div /><div /></div>
-      <div className="manifesto-content">
-        <p className="eyebrow dark-eyebrow">A THOUGHT FROM THE VOID</p>
-        <h2><span className="manifesto-word">IDENTITY</span><span className="manifesto-word italic">IS NOT</span><span className="manifesto-word">FIXED<span>.</span></span></h2>
-        <p className="manifesto-note">The next version of yourself is waiting to be imagined.</p>
-      </div>
-      <div className="section-foot dark-foot"><span>THERE IS NO FINAL FORM.</span><span>VOID — AFTERFORM 001</span></div>
+    <section className="manifesto" id="manifesto" aria-labelledby="manifesto-title">
+      <div className="section-kicker"><span>00 / MANIFESTO</span><span>THE SURFACE IS THE SUBJECT</span></div>
+      <h2 id="manifesto-title" className="sr-only">Manifesto</h2>
+      <p ref={wrap} className="manifesto-text">
+        {words.map((w, i) => (
+          <span key={i} className={`mf-word ${w.em ? "mf-em" : ""}`}>{w.t} </span>
+        ))}
+      </p>
+      <dl className="manifesto-stats reveal">
+        <div><dt>Material states</dt><dd>05</dd></div>
+        <div><dt>Looks in the show</dt><dd>03</dd></div>
+        <div><dt>Seams</dt><dd>00</dd></div>
+      </dl>
     </section>
   );
 }
