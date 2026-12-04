@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Lenis from "lenis";
-import type { PresetId } from "@/lib/presets";
+import type { FinishId, OutfitId } from "@/lib/presets";
 import { detectLowPower, detectWebGL, usePrefersReducedMotion } from "@/lib/hooks";
 import { ExperienceContext } from "./ExperienceContext";
 import { Header } from "./Header";
@@ -18,7 +18,10 @@ export function Experience() {
   const [userPlain, setUserPlainState] = useState(false);
   const [webgl, setWebgl] = useState(true);
   const [low, setLow] = useState(false);
-  const [labPreset, setLabPreset] = useState<PresetId>("mercury");
+  const [labOutfit, setLabOutfit] = useState<OutfitId>("gown");
+  const [labFinish, setLabFinishState] = useState<FinishId>("mercury");
+  const setLab = useCallback((o: OutfitId, f: FinishId) => { setLabOutfit(o); setLabFinishState(f); }, []);
+  const setLabFinish = useCallback((f: FinishId) => setLabFinishState(f), []);
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -94,8 +97,8 @@ export function Experience() {
   }, [reduce]);
 
   const value = useMemo(
-    () => ({ plain, reduce, low, userPlain, setUserPlain, labPreset, setLabPreset }),
-    [plain, reduce, low, userPlain, setUserPlain, labPreset],
+    () => ({ plain, reduce, low, userPlain, setUserPlain, labOutfit, labFinish, setLab, setLabFinish }),
+    [plain, reduce, low, userPlain, setUserPlain, labOutfit, labFinish, setLab, setLabFinish],
   );
 
   return (

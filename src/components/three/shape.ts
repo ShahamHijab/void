@@ -5,7 +5,7 @@
 export type P2 = [number, number]; // [radius, y]
 
 export const HIP_Y = 1.55;
-export const TORSO_Z = 0.86; // torso is an ellipse: x = r, z = r * TORSO_Z (deep enough to match the round head and skirt in side view)
+export const TORSO_Z = 0.74; // torso is an ellipse: x = r, z = r * TORSO_Z (slim, but deep enough not to look flat from the side)
 
 /** Uniform Catmull-Rom through 2D points, `per` samples per segment. */
 export function spline(pts: P2[], per = 8): P2[] {
@@ -30,9 +30,9 @@ export function spline(pts: P2[], per = 8): P2[] {
 
 /** Torso silhouette, bottom → top (required order for outward lathe normals). */
 export const TORSO_KEYS: P2[] = [
-  [0, 1.44], [0.14, 1.46], [0.23, 1.54], [0.275, 1.68], [0.27, 1.82], [0.215, 2.0],
-  [0.188, 2.14], [0.212, 2.3], [0.246, 2.44], [0.272, 2.54], [0.292, 2.62], [0.272, 2.7],
-  [0.2, 2.77], [0.115, 2.82], [0.072, 2.87], [0, 2.9],
+  [0, 1.44], [0.13, 1.46], [0.215, 1.54], [0.255, 1.68], [0.25, 1.82], [0.2, 2.0],
+  [0.168, 2.14], [0.19, 2.3], [0.225, 2.44], [0.255, 2.54], [0.28, 2.62], [0.26, 2.7],
+  [0.19, 2.77], [0.11, 2.82], [0.072, 2.87], [0, 2.9],
 ];
 export const TORSO_PROFILE = spline(TORSO_KEYS, 7);
 
@@ -66,7 +66,7 @@ export function gownPoint(theta: number, v: number): [number, number, number] {
   if (y >= SKIRT_START) {
     const r = torsoR(y);
     rx = r + 0.03;
-    rz = r * TORSO_Z + 0.03;
+    rz = r * TORSO_Z + 0.06; // clears the bust
   } else {
     const rHip = torsoR(SKIRT_START);
     const s = (SKIRT_START - y) / 1.27;
@@ -99,8 +99,20 @@ export function limbProfile(len: number, rTop: number, rBot: number, bulge = 0.0
 }
 
 export const LIMBS = {
-  upperArm: { len: 0.5, top: 0.075, bot: 0.056 },
-  foreArm: { len: 0.46, top: 0.056, bot: 0.04 },
-  thigh: { len: 0.74, top: 0.125, bot: 0.078 },
-  shin: { len: 0.7, top: 0.078, bot: 0.042 },
+  upperArm: { len: 0.5, top: 0.06, bot: 0.042 },
+  foreArm: { len: 0.46, top: 0.043, bot: 0.03 },
+  thigh: { len: 0.74, top: 0.112, bot: 0.066 },
+  shin: { len: 0.7, top: 0.066, bot: 0.035 },
 };
+
+/** head: a lathe egg with a defined jaw (not a sphere). Centre of the head sits at HEAD.cy. */
+export const HEAD = { cy: 3.13, ry: 0.215, rx: 0.15, zScale: 1.15 };
+export const HEAD_PROFILE = spline(
+  [[0, -0.215], [0.035, -0.208], [0.075, -0.18], [0.108, -0.115], [0.137, -0.03], [0.15, 0.05], [0.142, 0.12], [0.108, 0.18], [0.05, 0.21], [0, 0.216]],
+  6,
+);
+/** arched, pointed foot, bottom(toe) → top(ankle) */
+export const FOOT_PROFILE = spline(
+  [[0, -0.43], [0.01, -0.42], [0.026, -0.385], [0.04, -0.33], [0.047, -0.26], [0.045, -0.19], [0.04, -0.12], [0.036, -0.05], [0.034, 0.0], [0.03, 0.03], [0, 0.045]],
+  5,
+);

@@ -2,10 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { LOOKS, PRESETS } from "@/lib/presets";
+import { LOOKS } from "@/lib/presets";
 import { useExperience } from "../ExperienceContext";
 import { SceneFrame } from "../ui/SceneFrame";
-import { StaticFigure } from "../ui/StaticFigure";
 import { STILL_P, shotIndex } from "../three/timeline";
 
 const RunwayScene = dynamic(() => import("../three/RunwayScene"), { ssr: false });
@@ -54,7 +53,6 @@ export function Runway() {
   }, [pinned, still]);
 
   const current = shot < 3 ? LOOKS[shot] : null;
-  const p = current ? PRESETS[current.preset] : null;
 
   return (
     <>
@@ -69,10 +67,13 @@ export function Runway() {
           <SceneFrame
             className="runway-stage"
             always={pinned}
-            label="A cinematic runway show. Three faceless mannequins in chrome, violet satin and black glass gowns walk toward the camera under spotlights. Written descriptions of each look follow below."
+            label="A cinematic runway show. Three faceless mannequins walk toward the camera under spotlights, wearing the three designs: an open printed abaya, a cropped shirt with a patchwork maxi skirt, and an asymmetric tunic over wide-leg trousers. Written descriptions of each look follow below."
             fallback={
               <div className="runway-poster">
-                {LOOKS.map((l) => <StaticFigure key={l.id} preset={l.preset} className="poster-fig" />)}
+                {LOOKS.map((l) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={l.id} className="poster-img" src={l.sketch} alt={l.sketchAlt} loading="lazy" />
+                ))}
               </div>
             }
           >
@@ -102,7 +103,7 @@ export function Runway() {
             <div className="hud-row hud-row--bottom">
               <div className="hud-look" aria-live="polite" aria-atomic="true">
                 <p className="eyebrow">
-                  {current ? `LOOK ${current.n} / 003 · ${p?.name}` : "FINALE · ENSEMBLE"}
+                  {current ? `LOOK ${current.n} / 003 · ${current.type}` : "FINALE · ENSEMBLE"}
                 </p>
                 <h2 id="runway-title" className="runway-title">
                   {current ? current.title : <>NOT MADE TO <em>FIT IN.</em></>}
@@ -136,8 +137,14 @@ export function Runway() {
               <span className="notes-n">{l.n}</span>
               <div>
                 <h3>{l.title}</h3>
-                <p className="notes-type">{l.type} · {PRESETS[l.preset].label}</p>
+                <p className="notes-type">{l.type}</p>
                 <p>{l.body}</p>
+                <div className="notes-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.sketch} alt={l.sketchAlt} loading="lazy" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.photo} alt={l.photoAlt} loading="lazy" />
+                </div>
               </div>
             </li>
           ))}

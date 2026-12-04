@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { Mannequin } from "./Mannequin";
 import { Blobs, Floor, Halo, StudioEnv } from "./Extras";
 import type { SceneProps } from "./HeroScene";
+import type { FinishId, OutfitId } from "@/lib/presets";
 
 export type LabView = "full" | "bust" | "hem";
 
@@ -47,8 +48,8 @@ function Turntable({ children, rot, motion }: { children: React.ReactNode; rot: 
 }
 
 export default function LabScene({
-  preset, melt = 0.5, motion, low, active, rot, view,
-}: SceneProps & { rot: MutableRefObject<number>; view: LabView }) {
+  preset, melt = 0.5, motion, low, active, rot, view, outfit, finish,
+}: SceneProps & { rot: MutableRefObject<number>; view: LabView; outfit: OutfitId; finish: FinishId }) {
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
@@ -65,7 +66,7 @@ export default function LabScene({
       <spotLight position={[-5, 3, -2]} angle={0.5} penumbra={1} intensity={50} color="#b6a0ee" />
       <Rig view={view} instant={!motion} />
       <Turntable rot={rot} motion={motion}>
-        <Mannequin preset={preset} melt={melt} motion={motion} low={low} interactive />
+        <Mannequin preset={preset} melt={melt} motion={motion} low={low} interactive outfit={outfit} fabric={finish === "fabric"} />
       </Turntable>
       <Halo motion={motion} />
       <Blobs preset={preset} melt={melt} motion={motion} low={low} />

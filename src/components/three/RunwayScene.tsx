@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef } from "react";
 import type { MutableRefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { PresetId } from "@/lib/presets";
+import type { OutfitId } from "@/lib/presets";
 import { Mannequin } from "./Mannequin";
 import { Floor, StudioEnv } from "./Extras";
 import { CUTS, shotIndex } from "./timeline";
 
-export const RUNWAY_PRESETS: PresetId[] = ["mercury", "satin", "obsidian"];
+/** the three designs, in show order */
+export const RUNWAY_OUTFITS: OutfitId[] = ["abaya", "patchwork", "tunic"];
 /** [start, end] of each model's walk on the 0..1 scroll timeline */
 const WINDOWS: [number, number][] = [[0.0, 0.3], [0.26, 0.6], [0.54, 0.9]];
 const LANES = [-2.3, 0, 2.3];
@@ -53,7 +54,7 @@ function Walker({ i, pRef, motion, low }: { i: number; pRef: MutableRefObject<nu
   return (
     <>
       <group ref={group}>
-        <Mannequin preset={RUNWAY_PRESETS[i]} melt={0.4} motion={motion} low={low} walk={walk} phase={phase} />
+        <Mannequin preset="mercury" outfit={RUNWAY_OUTFITS[i]} fabric melt={0.4} motion={motion} low={low} walk={walk} phase={phase} />
       </group>
       <spotLight ref={spot} angle={0.3} penumbra={1} intensity={230} color={i === 1 ? "#e4d6ff" : "#ffffff"} />
       <mesh ref={cone}>

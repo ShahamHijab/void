@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { PresetId } from "@/lib/presets";
+import type { FinishId, OutfitId } from "@/lib/presets";
 
 export interface ExperienceState {
   /** true when WebGL is off (user chose accessible mode, or the device can't do it) */
@@ -12,9 +12,11 @@ export interface ExperienceState {
   low: boolean;
   userPlain: boolean;
   setUserPlain: (v: boolean) => void;
-  /** material currently shown in the Material Lab */
-  labPreset: PresetId;
-  setLabPreset: (p: PresetId) => void;
+  /** what the Material Lab is showing */
+  labOutfit: OutfitId;
+  labFinish: FinishId;
+  setLab: (outfit: OutfitId, finish: FinishId) => void;
+  setLabFinish: (finish: FinishId) => void;
 }
 
 export const ExperienceContext = createContext<ExperienceState | null>(null);

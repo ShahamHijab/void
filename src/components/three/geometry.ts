@@ -1,6 +1,9 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { bodyTorso } from "./outfitShape";
+import { buildSurface } from "./outfitGeometry";
 import {
-  GOWN_TOP, LIMBS, TORSO_PROFILE, TORSO_Z, gownPoint, limbProfile, type P2,
+  FOOT_PROFILE, GOWN_TOP, HEAD_PROFILE, LIMBS, TORSO_PROFILE, TORSO_Z, gownPoint, limbProfile, type P2,
 } from "./shape";
 
 function lathe(points: P2[], seg: number) {
@@ -64,6 +67,27 @@ export interface MannequinGeometry {
   foot: THREE.BufferGeometry;
 }
 
+/** a slim, slightly curled hand: palm + four fingers + thumb merged into one mesh */
+function buildHand(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const palm = lathe(limbProfile(0.1, 0.034, 0.027, 0.004, 0.5), 14);
+  palm.applyMatrix4(new THREE.Matrix4().makeScale(1.3, 1, 0.5));
+  parts.push(palm);
+  [0.07, 0.086, 0.08, 0.06].forEach((len, i) => {
+    const f = lathe(limbProfile(len, 0.0095, 0.006, 0, 0.5), 8);
+    const T = new THREE.Matrix4().makeTranslation(-0.031 + i * 0.0205, -0.1, 0);
+    const R = new THREE.Matrix4().makeRotationX(-0.3 - (i === 1 ? 0.04 : 0));
+    f.applyMatrix4(T.multiply(R));
+    parts.push(f);
+  });
+  const th = lathe(limbProfile(0.058, 0.012, 0.007, 0, 0.5), 8);
+  const T = new THREE.Matrix4().makeTranslation(0.036, -0.03, 0.006);
+  const R = new THREE.Matrix4().makeRotationZ(-0.55).multiply(new THREE.Matrix4().makeRotationX(-0.4));
+  th.applyMatrix4(T.multiply(R));
+  parts.push(th);
+  return mergeGeometries(parts, false) ?? palm;
+}
+
 let cached: MannequinGeometry | null = null;
 let cachedKey = "";
 
@@ -76,19 +100,18 @@ export function getMannequinGeometry(low = false): MannequinGeometry {
   const lm = (l: { len: number; top: number; bot: number }, bulge?: number, at?: number) =>
     lathe(limbProfile(l.len, l.top, l.bot, bulge, at), low ? 18 : 28);
   cached = {
-    torso: lathe(TORSO_PROFILE, seg),
+    torso: buildSurface(bodyTorso(), 1),
     gown: buildGown(low ? 96 : 144, low ? 80 : 120),
     ring: new THREE.TorusGeometry(1, 0.2, 14, 56),
-    neck: lathe(limbProfile(0.3, 0.058, 0.07, 0.004, 0.5).map(([r, y]) => [r, y + 0.3] as P2), 24),
-    head: new THREE.SphereGeometry(1, low ? 32 : 56, low ? 24 : 40),
+    neck: lathe(limbProfile(0.3, 0.048, 0.062, 0.002, 0.5).map(([r, y]) => [r, y + 0.3] as P2), 24),
+    head: lathe(HEAD_PROFILE, low ? 32 : 56),
     joint: new THREE.SphereGeometry(1, 24, 18),
     upperArm: lm(LIMBS.upperArm, 0.01, 0.35),
     foreArm: lm(LIMBS.foreArm, 0.012, 0.3),
-    hand: lathe(limbProfile(0.17, 0.038, 0.012, 0.012, 0.6), 18),
+    hand: buildHand(),
     thigh: lm(LIMBS.thigh, 0.018, 0.4),
-    shin: lm(LIMBS.shin, 0.014, 0.65),
-    // a long, pointed foot on a stiletto-style pitch
-    foot: lathe(limbProfile(0.4, 0.05, 0.008, 0.006, 0.4), 20),
+    shin: lm(LIMBS.shin, 0.014, 0.35),
+    foot: lathe(FOOT_PROFILE, 20),
   };
   return cached;
 }

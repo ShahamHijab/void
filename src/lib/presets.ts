@@ -1,4 +1,7 @@
-export type PresetId = "mercury" | "satin" | "glass" | "obsidian" | "aurum";
+export type PresetId = "mercury" | "satin" | "glass" | "obsidian" | "aurum" | "porcelain";
+export type OutfitId = "gown" | "abaya" | "patchwork" | "tunic";
+/** "fabric" = the designer's real fabrics; anything else = a liquid material preset */
+export type FinishId = PresetId | "fabric";
 
 export interface Preset {
   id: PresetId;
@@ -61,6 +64,14 @@ export const PRESETS: Record<PresetId, Preset> = {
     iridescence: 0.05, sheen: 0, sheenColor: "#ffffff", emissive: "#ff6a00", emissiveIntensity: 0.1,
     env: 1.45, flow: 0.032, fold: 0.04, stops: ["#fff1c2", "#ffb340", "#a8560a", "#ffd98a"],
   },
+  // not in the picker: the matte white of a real shop-window mannequin, used under the real fabrics
+  porcelain: {
+    id: "porcelain", name: "PORCELAIN", label: "Studio mannequin",
+    note: "The quiet white body of a showroom mannequin, so the garment does all the talking.",
+    color: "#e6e5ea", metalness: 0, roughness: 0.34, clearcoat: 0.45, transmission: 0, thickness: 0,
+    iridescence: 0, sheen: 0, sheenColor: "#ffffff", emissive: "#000000", emissiveIntensity: 0,
+    env: 0.85, flow: 0, fold: 0, stops: ["#ffffff", "#e0dfe6", "#b8b7c2", "#f2f1f6"],
+  },
 };
 
 export const PRESET_LIST: Preset[] = [PRESETS.mercury, PRESETS.satin, PRESETS.glass, PRESETS.obsidian, PRESETS.aurum];
@@ -69,22 +80,49 @@ export interface Look {
   id: string;
   n: string;
   title: string;
-  preset: PresetId;
+  outfit: Exclude<OutfitId, "gown">;
   type: string;
   body: string;
+  /** short facts shown in the Lab when the design is worn "as designed" */
+  facts: [string, string][];
+  sketch: string;
+  photo: string;
+  sketchAlt: string;
+  photoAlt: string;
 }
 
+/**
+ * The three designs. Titles are working titles — rename freely.
+ * Silhouettes, colours and prints follow the designer's sketches and studio photos.
+ */
 export const LOOKS: Look[] = [
   {
-    id: "look-1", n: "001", title: "SECOND SKIN", preset: "mercury", type: "LIQUID COUTURE",
-    body: "A bias-cut gown cast in liquid chrome. The train drags a mirror across the floor and stacked neck rings hold the light like standing water.",
+    id: "look-1", n: "001", title: "THE OPEN ABAYA", outfit: "abaya", type: "PRINTED ABAYA · SEQUIN LINES",
+    body: "A loose, floor-length open abaya in deep chocolate, hung straight from the shoulders. A block-printed chevron yoke falls into wide kimono sleeves, and the skirt is cut in panels, each seam traced with a line of tiny sequins. Worn over cream, with a soft shimmer hijab.",
+    facts: [["Silhouette", "Loose open A-line abaya"], ["Sleeve", "Wide kimono"], ["Print", "Block-print yoke"], ["Detail", "Sequin seam lines"]],
+    sketch: "/looks/look-1-sketch.jpg", photo: "/looks/look-1-photo.jpg",
+    sketchAlt: "Fashion sketch, front and back: a floor-length dark brown open abaya with a white geometric printed yoke, wide kimono sleeves, vertical dotted seam lines and a cream hijab.",
+    photoAlt: "Studio photo of the abaya on a mannequin: a dark brown and cream geometric block print with a gold sunburst headpiece and a cream scarf.",
   },
   {
-    id: "look-2", n: "002", title: "THE SOFT ARMOUR", preset: "satin", type: "SCULPTURAL SILK",
-    body: "Violet satin folded into architecture. Twelve pleats radiate from the waist and are held in place only by their own weight.",
+    id: "look-2", n: "002", title: "THE PATCHWORK MAXI", outfit: "patchwork", type: "CROPPED SHIRT · PATCHWORK SKIRT",
+    body: "A cropped cream shirt with printed panels either side of the placket and sleeves that run down to jagged, scalloped edges. Below, a high-waisted maxi skirt pieced from chocolate satin and a star-lattice print set on the diagonal.",
+    facts: [["Silhouette", "Cropped top, maxi skirt"], ["Sleeve", "Zig-zag edged"], ["Print", "Star lattice panel"], ["Waist", "High, wide band"]],
+    sketch: "/looks/look-2-sketch.jpg", photo: "/looks/look-2-photo.jpg",
+    sketchAlt: "Fashion sketch, front and back: a cream cropped shirt with dark printed panels and scalloped sleeves over a dark brown maxi skirt with a diagonal cream star-lattice panel.",
+    photoAlt: "Studio photo of the look on a mannequin: a cream cropped shirt with printed panels and spiked sleeves, and a brown skirt with a star-lattice patch.",
   },
   {
-    id: "look-3", n: "003", title: "AFTER THE BODY", preset: "obsidian", type: "VOLCANIC MIRROR",
-    body: "A black glass silhouette with the surface of a still lake. It reflects the room and gives nothing of the wearer away.",
+    id: "look-3", n: "003", title: "THE ASYMMETRIC TUNIC", outfit: "tunic", type: "WRAP TUNIC · WIDE-LEG TROUSER",
+    body: "A fitted cream wrap tunic with a dark print yoke, a diagonal blue wrap line and long blue stripes down to its hem points. Dark star-lattice shoulders lead into flared, pointed sleeves. Beneath, wide-leg trousers in near-black with cream blocks and a piped cream stripe.",
+    facts: [["Silhouette", "Wrap tunic, wide trouser"], ["Hem", "Waist-length, pointed"], ["Print", "Dark star lattice"], ["Detail", "Blue piping"]],
+    sketch: "/looks/look-3-sketch.jpg", photo: "/looks/look-3-photo.jpg",
+    sketchAlt: "Fashion sketch, front and back: a cream asymmetric tunic with blue piping and dark patterned shoulders over wide-leg black trousers with cream blocks.",
+    photoAlt: "Studio photo of the look on a mannequin: a cream asymmetric tunic with flared sleeves and a dark ruffled collar over patterned trousers.",
   },
+];
+
+export const OUTFITS: { id: OutfitId; name: string; sub: string }[] = [
+  { id: "gown", name: "VOID GOWN", sub: "Concept piece" },
+  ...LOOKS.map((l) => ({ id: l.outfit as OutfitId, name: `LOOK ${l.n}`, sub: l.title.replace("THE ", "") })),
 ];
