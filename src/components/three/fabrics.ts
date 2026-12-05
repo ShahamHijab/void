@@ -45,6 +45,7 @@ export function createFabrics(outfit: OutfitId): FabricSet {
         skirt: cloth("#fff", tex("/textures/abaya-skirt.png", 1, 1), 0.5, 0.7),
         sleeve: cloth("#fff", tex("/textures/print-block.png", 1, 0.6), 0.55),
         inner: cloth("#efe6d0", undefined, 0.6),
+        innerLegs: cloth("#efe6d0", undefined, 0.6),
         shoe: cloth("#e9e1cf", undefined, 0.4),
       };
     case "patchwork":
@@ -63,7 +64,8 @@ export function createFabrics(outfit: OutfitId): FabricSet {
         yoke: cloth("#fff", tex("/textures/print-lattice-dark.png", 3, 1.2), 0.55),
         puff: cloth("#fff", tex("/textures/print-lattice-dark.png", 2, 1.4), 0.55),
         sleeve: cloth("#ece8c6", undefined, 0.42, 0.9),
-        pantsTop: cloth("#1e1411", undefined, 0.6),
+        bell: cloth("#ece8c6", undefined, 0.42, 0.9),
+        pantsTop: cloth("#fff", tex("/textures/pants-hip.png"), 0.6),
         pantsA: cloth("#fff", tex("/textures/pants-map.png"), 0.6),
         pantsB: cloth("#fff", tex("/textures/pants-map-b.png"), 0.6),
         shoe: cloth("#17110f", undefined, 0.35),

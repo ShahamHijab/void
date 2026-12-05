@@ -61,7 +61,7 @@ export function createLiquid(role: Role, p: Preset): LiquidHandle {
     emissive: new THREE.Color(p.emissive),
     emissiveIntensity: p.emissiveIntensity,
     envMapIntensity: p.env,
-    side: role === "garment" ? THREE.DoubleSide : THREE.FrontSide,
+    side: role === "blob" ? THREE.FrontSide : THREE.DoubleSide, // garments are open shells, so show both faces
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
